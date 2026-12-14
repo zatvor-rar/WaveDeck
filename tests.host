@@ -1,0 +1,44 @@
+#include <assert.h>
+#include <stdio.h>
+#include "logic.h"
+
+int main(void) {
+    assert(bin_khz(433000, 30) == 433000);
+    assert(bin_khz(315000, 0) == 312000);
+    assert(bin_khz(915000, Bins - 1) == 917900);
+    assert(tune(433910, 10) == 433920);
+    assert(tune(464000, 10) == 464000);
+    assert(!valid_khz(500000) && !valid_khz(0));
+    assert(length_mm(433920, 4) == 173);
+    assert(length_mm(315000, 2) == 476);
+    assert(tone_hz(-130) == tone_hz(-110));
+    assert(tone_hz(-80) < tone_hz(-40));
+    assert(tone_hz(0) == tone_hz(-30));
+
+    History h = {0};
+    int db[Bins];
+    for(int i = 0; i < Bins; ++i) db[i] = -100;
+    db[7] = -40;
+    push_row(&h, db);
+    assert(h.peak == 7 && h.high[7] == -40);
+    db[7] = -100;
+    db[8] = -60;
+    push_row(&h, db);
+    assert(h.peak == 8 && h.high[7] == -40 && h.high[8] == -60);
+    assert(h.rows[1][7] > h.rows[0][7]);
+    for(int i = 0; i < Rows; ++i) push_row(&h, db);
+    assert(h.rows[Rows - 1][7] == h.rows[0][7]);
+    Stats n = {0};
+    measure(&n, -105);
+    measure(&n, -75);
+    assert(n.min == -105 && n.max == -75 && n.sum / n.count == -90);
+
+    Favorites f = {0};
+    assert(!add_freq(&f, 600000));
+    assert(add_freq(&f, 433920) && !add_freq(&f, 433920));
+    for(int i = 1; i < Capacity; ++i) assert(add_freq(&f, 315000 + i));
+    assert(!add_freq(&f, 868000));
+    remove_freq(&f, 0);
+    assert(f.khz[0] == 315001 && add_freq(&f, 868000));
+    puts("WaveDeck logic OK");
+}

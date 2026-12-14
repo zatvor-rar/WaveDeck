@@ -1,0 +1,13 @@
+App(
+    appid="wavedeck",
+    name="WaveDeck",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="wavedeck_app",
+    requires=["gui", "storage"],
+    sources=["wavedeck.c"],
+    stack_size=4096,
+    fap_version=(2, 0),
+    fap_description="Built-in CC1101 RX spectrum, waterfall, RSSI tools and antenna calculator",
+    fap_category="Tools",
+    fap_icon="wavedeck.png",
+)
